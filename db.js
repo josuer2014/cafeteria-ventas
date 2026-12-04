@@ -1,0 +1,4 @@
+const {DatabaseSync}=require('node:sqlite');
+const db=new DatabaseSync(process.env.DB_PATH||'cafeteria.db');
+db.exec(`PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,name TEXT NOT NULL,price INTEGER NOT NULL CHECK(price>0),active INTEGER DEFAULT 1); CREATE TABLE IF NOT EXISTS sales(id INTEGER PRIMARY KEY,created TEXT DEFAULT CURRENT_TIMESTAMP,total INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS items(sale_id INTEGER REFERENCES sales(id),name TEXT,qty INTEGER,price INTEGER); CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY);`);
+if(!db.prepare('SELECT 1 FROM meta WHERE key=?').get('seed')){db.exec('BEGIN');for(const [n,p] of [['Café americano',3500],['Capuchino',5500],['Croissant',4500]])db.prepare('INSERT INTO products(name,price) VALUES(?,?)').run(n,p);db.prepare('INSERT INTO meta VALUES(?)').run('seed');db.exec('COMMIT');}module.exports=db;
