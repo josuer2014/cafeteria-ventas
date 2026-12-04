@@ -1,0 +1,1 @@
+function total(items){if(!Array.isArray(items)||!items.length)throw Error('Venta vacía');return items.reduce((s,i)=>{if(!Number.isSafeInteger(i.qty)||i.qty<1||i.qty>1000||!Number.isSafeInteger(i.price)||i.price<1)throw Error('Importe inválido');return s+i.qty*i.price},0)}module.exports={total};
